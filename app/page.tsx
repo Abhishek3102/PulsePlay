@@ -1,6 +1,7 @@
 'use client'
 
 import useSWR from 'swr'
+import Link from 'next/link'
 import { Scoreboard } from '@/components/pulseplay/scoreboard'
 import { EventTimeline } from '@/components/pulseplay/event-timeline'
 import { MomentCard } from '@/components/pulseplay/moment-card'
@@ -29,9 +30,17 @@ export default function Page() {
             Don&apos;t just watch the game. Understand it, predict it, discuss it.
           </p>
         </div>
-        <p className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground">
-          Demo match · simulated feed, clearly labeled
-        </p>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/watchparty"
+            className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground transition hover:opacity-90"
+          >
+            Watch Party
+          </Link>
+          <p className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground">
+            Demo match · simulated feed, clearly labeled
+          </p>
+        </div>
       </header>
 
       {!data && (

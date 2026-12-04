@@ -76,3 +76,20 @@ export const fanMessages = pgTable('fan_messages', {
   text: text('text').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
+
+export const watchRooms = pgTable('watch_rooms', {
+  id: serial('id').primaryKey(),
+  matchId: integer('match_id').notNull(),
+  name: text('name').notNull(),
+  host: text('host').notNull().default('demo-fan'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+export const roomMessages = pgTable('room_messages', {
+  id: serial('id').primaryKey(),
+  roomId: integer('room_id').notNull(),
+  userId: text('user_id').notNull(),
+  name: text('name').notNull(),
+  text: text('text').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
