@@ -75,7 +75,12 @@ async function resolveIfDue(matchId: number, duel: typeof duels.$inferSelect) {
 
   const [fan] = await db.select().from(fans).where(eq(fans.id, DEMO_USER))
   if (fan) {
-    await db.update(fans).set({ iq: fan.iq + delta }).where(eq(fans.id, fan.id))
+    // XP: 10 per correct call, plus a 25 bonus for taking the duel.
+    const xpGain = score / 25 * 10 + (score > rivalScore ? 25 : 0)
+    await db
+      .update(fans)
+      .set({ iq: fan.iq + delta, xp: fan.xp + xpGain })
+      .where(eq(fans.id, fan.id))
   }
 
   const [updated] = await db.select().from(duels).where(eq(duels.id, duel.id))

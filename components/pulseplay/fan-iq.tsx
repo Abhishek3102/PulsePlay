@@ -30,7 +30,10 @@ export function FanIQ({ leaderboard }: { leaderboard: FanRow[] }) {
               </span>
               {f.name}
             </span>
-            <span className="font-mono text-sm">{f.iq.toLocaleString()}</span>
+            <span className="flex items-baseline gap-2">
+              <span className="font-mono text-sm">{f.iq.toLocaleString()}</span>
+              <span className="font-mono text-[11px] text-chart-2">{f.xp.toLocaleString()} XP</span>
+            </span>
           </li>
         ))}
         {myRank != null && myRank > 5 && me && (
@@ -39,7 +42,10 @@ export function FanIQ({ leaderboard }: { leaderboard: FanRow[] }) {
               <span className="w-5 text-xs font-bold text-muted-foreground">{myRank}</span>
               You
             </span>
-            <span className="font-mono text-sm">{me.iq.toLocaleString()}</span>
+            <span className="flex items-baseline gap-2">
+              <span className="font-mono text-sm">{me.iq.toLocaleString()}</span>
+              <span className="font-mono text-[11px] text-chart-2">{me.xp.toLocaleString()} XP</span>
+            </span>
           </li>
         )}
       </ul>

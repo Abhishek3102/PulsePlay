@@ -45,6 +45,7 @@ export type FanRow = {
   id: string
   name: string
   iq: number
+  xp: number
   streak: number
   correct: number
   total: number

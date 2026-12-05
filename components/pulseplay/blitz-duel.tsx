@@ -134,6 +134,10 @@ export function BlitzDuel() {
 
   const waiting = phase === 'locked' || (duel?.status === 'open' && phase !== 'picking')
   const result = duel?.status === 'done' ? duel : null
+  const xpEarned = result
+    ? result.picks.filter((p, i) => p === result.outcomes?.[i]).length * 10 +
+      (result.score > result.rivalScore ? 25 : 0)
+    : 0
 
   return (
     <section className="rounded-2xl border border-border bg-card p-5">
@@ -244,7 +248,8 @@ export function BlitzDuel() {
                   : 'Rival fan took it'}
             </span>
             <span className="text-xs font-semibold text-muted-foreground">
-              You {result.score} · Rival {result.rivalScore}
+              You {result.score} · Rival {result.rivalScore} ·{' '}
+              <span className="font-mono text-chart-2">+{xpEarned} XP</span>
             </span>
           </div>
           <ul className="mt-3 space-y-1.5">

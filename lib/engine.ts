@@ -182,6 +182,7 @@ async function resolveDuePredictions(matchId: number, completedOver: number) {
         .update(fans)
         .set({
           iq: fan.iq + (won ? earned : -5),
+          xp: fan.xp + (won ? 10 : 0),
           streak,
           correct: fan.correct + (won ? 1 : 0),
           total: fan.total + 1,

@@ -64,6 +64,7 @@ export const fans = pgTable('fans', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   iq: integer('iq').notNull().default(1000),
+  xp: integer('xp').notNull().default(0),
   streak: integer('streak').notNull().default(0),
   correct: integer('correct').notNull().default(0),
   total: integer('total').notNull().default(0),
