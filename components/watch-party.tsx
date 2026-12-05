@@ -37,6 +37,14 @@ const ICE_SERVERS = {
   iceServers: [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:global.stun.twilio.com:3478' },
+    // Free public TURN relays (Metered OpenRelay) so calls work behind strict NATs/corporate firewalls.
+    { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+    {
+      urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+      username: 'openrelayproject',
+      credential: 'openrelayproject',
+    },
   ],
 }
 
@@ -60,10 +68,10 @@ function RemoteVideo({ stream }: { stream: MediaStream | null }) {
   return <video ref={ref} autoPlay playsInline className="h-full w-full object-cover" />
 }
 
-export function WatchParty() {
+export function WatchParty({ initialRoomId }: { initialRoomId?: number | null }) {
   const socket = useSocket()
   const { data, mutate } = useSWR<WatchPartyData>('/api/watchparty', fetcher)
-  const [activeRoomId, setActiveRoomId] = useState<number | null>(null)
+  const [activeRoomId, setActiveRoomId] = useState<number | null>(initialRoomId ?? null)
   const [connected, setConnected] = useState(false)
   const [input, setInput] = useState('')
   const [chat, setChat] = useState<{ id: string; name: string; text: string; mine: boolean }[]>([])
@@ -77,6 +85,7 @@ export function WatchParty() {
   const [screenStreams, setScreenStreams] = useState<Record<string, MediaStream>>({})
   const [newRoomName, setNewRoomName] = useState('')
   const [floating, setFloating] = useState<FloatingReaction[]>([])
+  const [copied, setCopied] = useState<'link' | 'code' | null>(null)
 
   const chatRef = useRef<HTMLDivElement>(null)
   const localVideoRef = useRef<HTMLVideoElement>(null)
@@ -428,6 +437,15 @@ export function WatchParty() {
     }
   }
 
+  function copyShare(kind: 'link' | 'code') {
+    const roomId = roomRef.current
+    if (!roomId) return
+    const url = `${window.location.origin}/watchparty?room=${roomId}`
+    navigator.clipboard.writeText(kind === 'link' ? url : String(roomId)).catch(() => {})
+    setCopied(kind)
+    setTimeout(() => setCopied(null), 2000)
+  }
+
   function react(key: string) {
     const id = Date.now() + Math.random()
     setFloating((f) => [...f, { id, key, left: 20 + Math.random() * 60, mine: true }])
@@ -518,7 +536,24 @@ export function WatchParty() {
               <h2 className="text-lg font-semibold">{room?.name ?? 'Watch party'}</h2>
               <p className="text-xs text-muted-foreground">
                 India vs Australia · WebRTC voice, video and screen share
+                {room ? (
+                  <span className="ml-2 font-mono text-primary">#{room.id}</span>
+                ) : null}
               </p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => copyShare('link')}
+                className="rounded-xl border border-border bg-background px-3 py-2 text-sm font-semibold text-foreground transition hover:border-primary/40"
+              >
+                <span>{copied === 'link' ? 'Copied!' : 'Copy link'}</span>
+              </button>
+              <button
+                onClick={() => copyShare('code')}
+                className="rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+              >
+                <span>{copied === 'code' ? 'Copied!' : 'Copy code'}</span>
+              </button>
             </div>
             {inCall ? (
               <button

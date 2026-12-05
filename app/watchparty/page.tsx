@@ -7,7 +7,13 @@ export const metadata = {
   description: 'Watch the match together with rooms, chat, reactions, and screen sharing.',
 }
 
-export default function WatchPartyPage() {
+export default async function WatchPartyPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ room?: string }>
+}) {
+  const { room } = await searchParams
+  const initialRoomId = room ? Number(room) : null
   return (
     <main className="mx-auto min-h-screen w-full max-w-6xl px-4 py-8 md:px-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
@@ -31,7 +37,7 @@ export default function WatchPartyPage() {
       </header>
 
       <div className="mt-8">
-        <WatchParty />
+        <WatchParty initialRoomId={initialRoomId} />
       </div>
     </main>
   )

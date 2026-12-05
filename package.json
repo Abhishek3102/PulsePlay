@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node server.mjs",
     "build": "next build",
-    "start": "next start"
+    "start": "NODE_ENV=production node server.mjs"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.162",
