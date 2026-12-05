@@ -15,6 +15,8 @@ import { FanIQ } from '@/components/pulseplay/fan-iq'
 import { HotTakes } from '@/components/pulseplay/hot-takes'
 import { BlitzDuel } from '@/components/pulseplay/blitz-duel'
 import { CatchUp } from '@/components/pulseplay/catch-up'
+import { FeatureTour } from '@/components/pulseplay/feature-tour'
+import { MATCH_TOUR } from '@/lib/tour'
 import type { MatchStateResponse } from '@/lib/types'
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json())
@@ -96,6 +98,7 @@ export default function Page() {
         )}
       </main>
       <SiteFooter />
+      <FeatureTour tour={MATCH_TOUR} />
     </div>
   )
 }

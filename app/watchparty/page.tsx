@@ -3,6 +3,8 @@ import { ArrowLeft } from 'lucide-react'
 import { SiteFooter, SiteHeader } from '@/components/pulseplay/site-chrome'
 import { WatchLanding } from '@/components/pulseplay/watch-landing'
 import { WatchParty } from '@/components/watch-party'
+import { FeatureTour } from '@/components/pulseplay/feature-tour'
+import { WATCH_TOUR } from '@/lib/tour'
 
 export const metadata = {
   title: 'Watch Party · PulsePlay',
@@ -53,6 +55,7 @@ export default async function WatchPartyPage({
         )}
       </main>
       <SiteFooter />
+      <FeatureTour tour={WATCH_TOUR} />
     </div>
   )
 }
