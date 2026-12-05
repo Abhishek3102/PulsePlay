@@ -14,10 +14,10 @@ export function Scoreboard({ match }: { match: MatchRow }) {
   const won = completed && need != null && need <= 0
 
   return (
-    <section className="overflow-hidden rounded-2xl bg-primary text-primary-foreground shadow-sm">
+    <section className="bg-gradient-hero overflow-hidden rounded-2xl text-primary-foreground shadow-lg shadow-primary/20 ring-1 ring-white/10">
       <div className="flex items-center justify-between gap-3 px-5 pt-4 md:px-6">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide">
-          <span className={`h-1.5 w-1.5 rounded-full ${completed ? 'bg-primary-foreground/60' : 'animate-pulse bg-lime-300'}`} />
+          <span className={`h-1.5 w-1.5 rounded-full ${completed ? 'bg-primary-foreground/60' : 'animate-pulse bg-chart-3'}`} />
           {completed ? (won ? 'Result' : 'Completed') : 'Live state'}
         </span>
         <p className="text-[11px] font-semibold uppercase tracking-widest text-primary-foreground/70">

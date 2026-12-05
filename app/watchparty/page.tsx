@@ -27,7 +27,7 @@ export default async function WatchPartyPage({
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
                 02 / Watch together
               </p>
-              <h1 className="mt-1 text-3xl font-bold tracking-tight text-balance md:text-4xl">
+              <h1 className="text-gradient mt-1 text-3xl font-bold tracking-tight text-balance md:text-4xl">
                 Watch Party
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">

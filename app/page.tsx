@@ -33,7 +33,7 @@ export default function Page() {
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
               01 / Matchday
             </p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-balance md:text-4xl">
+            <h1 className="text-gradient mt-1 text-3xl font-bold tracking-tight text-balance md:text-4xl">
               Match Centre
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -44,7 +44,7 @@ export default function Page() {
             <CatchUp />
             <Link
               href="/watchparty"
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+              className="bg-gradient-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-primary/25 transition hover:opacity-90"
             >
               Explore watch parties
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

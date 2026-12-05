@@ -37,7 +37,7 @@ export function CatchUp() {
       <button
         onClick={load}
         disabled={loading}
-        className="inline-flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/20 disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded-xl border border-chart-2/40 bg-chart-2/10 px-4 py-2.5 text-sm font-semibold text-chart-2 transition hover:bg-chart-2/20 disabled:opacity-50"
       >
         <Sparkles className="h-4 w-4" aria-hidden="true" />
         {loading ? 'Catching you up…' : 'Catch me up (last 5 overs)'}
