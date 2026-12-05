@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import useSWR from 'swr'
-import { Swords, Timer, Trophy } from 'lucide-react'
-import type { DuelRow } from '@/lib/types'
+import { Copy, Swords, Timer, Trophy } from 'lucide-react'
+import type { DuelRow, MatchStateResponse } from '@/lib/types'
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json())
 
@@ -19,6 +19,9 @@ export function BlitzDuel() {
     refreshInterval: 3000,
   })
   const duel = data?.duel ?? null
+  // SWR dedupes this key with the page-level poll, so no extra requests.
+  const { data: matchData } = useSWR<MatchStateResponse>('/api/match', fetcher)
+  const myFan = matchData?.leaderboard.find((f) => f.id === 'demo-fan')
 
   const [phase, setPhase] = useState<'idle' | 'picking' | 'locked'>('idle')
   const [ballIndex, setBallIndex] = useState(0)
@@ -138,6 +141,26 @@ export function BlitzDuel() {
     ? result.picks.filter((p, i) => p === result.outcomes?.[i]).length * 10 +
       (result.score > result.rivalScore ? 25 : 0)
     : 0
+  const [copied, setCopied] = useState(false)
+
+  async function copyFlex() {
+    if (!result) return
+    const correct = result.picks.filter((p, i) => p === result.outcomes?.[i]).length
+    const text = [
+      result.score > result.rivalScore
+        ? `I beat ${RIVAL.name} ${result.score}-${result.rivalScore} in the Blitz Duel`
+        : `Blitz Duel vs ${RIVAL.name}: ${result.score}-${result.rivalScore}`,
+      `Called ${correct}/3 balls | Fan IQ: ${myFan?.iq.toLocaleString() ?? '—'} | +${xpEarned} XP`,
+      'Called it live on PulsePlay',
+    ].join('\n')
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // Clipboard unavailable — leave the button as-is.
+    }
+  }
 
   return (
     <section className="rounded-2xl border border-border bg-card p-5">
@@ -270,13 +293,22 @@ export function BlitzDuel() {
               )
             })}
           </ul>
-          <button
-            onClick={beginDuel}
-            disabled={submitting}
-            className="mt-3 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
-          >
-            Run it back
-          </button>
+          <div className="mt-3 flex gap-2">
+            <button
+              onClick={copyFlex}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-input bg-background px-3 py-2 text-sm font-semibold transition hover:border-primary hover:bg-primary/10"
+            >
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+              {copied ? 'Copied!' : 'Copy flex card'}
+            </button>
+            <button
+              onClick={beginDuel}
+              disabled={submitting}
+              className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
+            >
+              Run it back
+            </button>
+          </div>
         </div>
       )}
     </section>

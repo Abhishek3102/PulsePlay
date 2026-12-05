@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import useSWR from 'swr'
-import { Flame, Heart, ReceiptText } from 'lucide-react'
+import { Copy, Flame, Heart, ReceiptText } from 'lucide-react'
 import type { HotTakeRow } from '@/lib/types'
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json())
@@ -14,6 +14,25 @@ export function HotTakes() {
   const [input, setInput] = useState('')
   const [posting, setPosting] = useState(false)
   const [challenging, setChallenging] = useState<number | null>(null)
+  const [copiedId, setCopiedId] = useState<number | null>(null)
+
+  async function copyFlex(t: HotTakeRow) {
+    const text = [
+      `Receipts: take ${t.verdict === 'BUSTED' ? 'BUSTED' : 'HELD'}`,
+      `"${t.text}" — ${t.name}`,
+      t.verdictText ?? '',
+      'Checked by the AI on PulsePlay',
+    ]
+      .filter(Boolean)
+      .join('\n')
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopiedId(t.id)
+      setTimeout(() => setCopiedId(null), 2000)
+    } catch {
+      // Clipboard unavailable — leave the button as-is.
+    }
+  }
 
   const takes = data?.takes ?? []
 
@@ -106,6 +125,13 @@ export function HotTakes() {
                   Receipts: take {t.verdict === 'BUSTED' ? 'busted' : 'held'}
                 </span>
                 <p className="mt-1 text-muted-foreground text-pretty">{t.verdictText}</p>
+                <button
+                  onClick={() => copyFlex(t)}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-[11px] font-semibold text-muted-foreground transition hover:border-primary hover:text-foreground"
+                >
+                  <Copy className="h-3 w-3" aria-hidden="true" />
+                  {copiedId === t.id ? 'Copied!' : 'Copy flex card'}
+                </button>
               </div>
             )}
             <div className="mt-2 flex items-center justify-between">

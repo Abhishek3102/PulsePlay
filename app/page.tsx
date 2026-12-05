@@ -14,6 +14,7 @@ import { RuleCheck } from '@/components/pulseplay/rulecheck'
 import { FanIQ } from '@/components/pulseplay/fan-iq'
 import { HotTakes } from '@/components/pulseplay/hot-takes'
 import { BlitzDuel } from '@/components/pulseplay/blitz-duel'
+import { CatchUp } from '@/components/pulseplay/catch-up'
 import type { MatchStateResponse } from '@/lib/types'
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json())
@@ -39,13 +40,16 @@ export default function Page() {
               Follow the action, read the game and make your next call.
             </p>
           </div>
-          <Link
-            href="/watchparty"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
-          >
-            Explore watch parties
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <CatchUp />
+            <Link
+              href="/watchparty"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+            >
+              Explore watch parties
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
         {!data && <p className="mt-10 text-sm text-muted-foreground">Loading the match centre…</p>}
