@@ -119,3 +119,4 @@ export const roomMessages = pgTable('room_messages', {
   text: text('text').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
+

@@ -87,3 +87,4 @@ export function FanIQ({ leaderboard }: { leaderboard: FanRow[] }) {
     </section>
   )
 }
+

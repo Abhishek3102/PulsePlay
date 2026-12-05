@@ -119,3 +119,4 @@ export function Scoreboard({ match }: { match: MatchRow }) {
     </section>
   )
 }
+

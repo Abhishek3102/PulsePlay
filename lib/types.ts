@@ -82,3 +82,4 @@ export type FanMessageRow = {
   text: string
   createdAt: string
 }
+
