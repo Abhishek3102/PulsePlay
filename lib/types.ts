@@ -82,6 +82,7 @@ export type DuelRow = {
   outcomes: string[] | null
   score: number
   rivalScore: number
+  rivalPicks: string[] | null
   status: string
 }
 

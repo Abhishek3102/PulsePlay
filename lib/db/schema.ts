@@ -107,6 +107,7 @@ export const duels = pgTable('duels', {
   outcomes: jsonb('outcomes'),
   score: integer('score').notNull().default(0),
   rivalScore: integer('rival_score').notNull().default(0),
+  rivalPicks: jsonb('rival_picks'),
   status: text('status').notNull().default('open'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })

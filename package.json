@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.162",
+    "@ai-sdk/google": "^4.0.132",
     "@ai-sdk/react": "^4.0.195",
     "@base-ui/react": "^1.5.0",
     "@vercel/analytics": "1.6.1",

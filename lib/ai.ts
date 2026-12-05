@@ -1,4 +1,8 @@
-import { gateway } from '@ai-sdk/gateway'
+import { createGoogleGenerativeAI } from '@ai-sdk/google'
 
-// Verified against the live AI Gateway model list.
-export const MATCH_MODEL = gateway('google/gemini-3.5-flash-lite')
+// Direct Gemini API — no AI Gateway. Requires GEMINI_API_KEY in the environment.
+const google = createGoogleGenerativeAI({
+  apiKey: process.env.GEMINI_API_KEY ?? '',
+})
+
+export const MATCH_MODEL = google('gemini-3.5-flash-lite')

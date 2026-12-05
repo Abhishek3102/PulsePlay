@@ -29,6 +29,7 @@ function toDuelRow(d: typeof duels.$inferSelect): DuelRow {
     outcomes: (d.outcomes as string[] | null) ?? null,
     score: d.score,
     rivalScore: d.rivalScore,
+    rivalPicks: (d.rivalPicks as string[] | null) ?? null,
     status: d.status,
   }
 }
@@ -62,9 +63,9 @@ async function resolveIfDue(matchId: number, duel: typeof duels.$inferSelect) {
 
   const picks = (duel.picks as string[]) as Category[]
   const score = picks.reduce((sum, p, i) => sum + (p === actual[i] ? 25 : 0), 0)
-  // Rival fan picks blindly — pure luck baseline to beat.
-  const rivalPicks = [0, 1, 2].map(() => DUEL_OPTIONS[Math.floor(Math.random() * DUEL_OPTIONS.length)])
-  const rivalScore = rivalPicks.reduce((sum, p, i) => sum + (p === actual[i] ? 25 : 0), 0)
+  // Rival picks were locked in at duel creation — pure instinct baseline to beat.
+  const rivalPicks = (duel.rivalPicks as string[] | null) ?? [0, 1, 2].map(() => DUEL_OPTIONS[Math.floor(Math.random() * DUEL_OPTIONS.length)])
+  const rivalScore = rivalPicks.reduce((sum, p, i) => sum + ((p as Category) === actual[i] ? 25 : 0), 0)
   const delta = score > rivalScore ? 15 : score === rivalScore ? 5 : -5
 
   await db
@@ -116,9 +117,10 @@ export async function POST(req: Request) {
     .set({ status: 'done' })
     .where(and(eq(duels.matchId, matchId), eq(duels.userId, DEMO_USER), eq(duels.status, 'open')))
 
+  const rivalPicks = [0, 1, 2].map(() => DUEL_OPTIONS[Math.floor(Math.random() * DUEL_OPTIONS.length)])
   const [created] = await db
     .insert(duels)
-    .values({ matchId, userId: DEMO_USER, startBall: balls, picks })
+    .values({ matchId, userId: DEMO_USER, startBall: balls, picks, rivalPicks })
     .returning()
   return NextResponse.json({ duel: toDuelRow(created) })
 }

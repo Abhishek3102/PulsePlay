@@ -12,6 +12,8 @@ type Option = (typeof OPTIONS)[number]
 
 const SHOT_CLOCK_SECONDS = 10
 
+const RIVAL = { name: 'YorkerYash', iq: 1310, initials: 'YY' }
+
 export function BlitzDuel() {
   const { data, mutate } = useSWR<{ duel: DuelRow | null }>('/api/duels', fetcher, {
     refreshInterval: 3000,
@@ -23,9 +25,13 @@ export function BlitzDuel() {
   const [picks, setPicks] = useState<Option[]>([])
   const [secondsLeft, setSecondsLeft] = useState(SHOT_CLOCK_SECONDS)
   const [submitting, setSubmitting] = useState(false)
+  const [rivalLocked, setRivalLocked] = useState<boolean[]>([])
+  const [rivalPicks, setRivalPicks] = useState<(Option | null)[]>([])
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const rivalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const picksRef = useRef<Option[]>([])
   const ballRef = useRef(0)
+  const rivalPicksRef = useRef<(Option | null)[]>([])
 
   // Reset local state when a resolved duel arrives from the server.
   useEffect(() => {
@@ -36,6 +42,12 @@ export function BlitzDuel() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [duel?.status])
+
+  useEffect(() => {
+    return () => {
+      if (rivalTimerRef.current) clearTimeout(rivalTimerRef.current)
+    }
+  }, [])
 
   function startClock() {
     setSecondsLeft(SHOT_CLOCK_SECONDS)
@@ -53,13 +65,37 @@ export function BlitzDuel() {
     }, 1000)
   }
 
+  // The rival "thinks" for a human-feeling window, then locks their call for this ball.
+  function scheduleRival(ballIdx: number) {
+    if (rivalTimerRef.current) clearTimeout(rivalTimerRef.current)
+    setRivalLocked((prev) => {
+      const next = [...prev]
+      next[ballIdx] = false
+      return next
+    })
+    rivalTimerRef.current = setTimeout(
+      () => {
+        setRivalLocked((prev) => {
+          const next = [...prev]
+          next[ballIdx] = true
+          return next
+        })
+      },
+      2500 + Math.random() * 4000,
+    )
+  }
+
   function beginDuel() {
     picksRef.current = []
     ballRef.current = 0
+    rivalPicksRef.current = []
     setPhase('picking')
     setPicks([])
+    setRivalPicks([])
+    setRivalLocked([])
     setBallIndex(0)
     startClock()
+    scheduleRival(0)
   }
 
   async function lockPick(choice: Option, expired = false) {
@@ -73,17 +109,22 @@ export function BlitzDuel() {
       ballRef.current += 1
       setBallIndex(ballRef.current)
       startClock()
+      scheduleRival(ballRef.current)
       return
     }
 
     setPhase('locked')
     setSubmitting(true)
     try {
-      await fetch('/api/duels', {
+      const res = await fetch('/api/duels', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ picks: next }),
       })
+      const json = (await res.json()) as { duel?: DuelRow }
+      const rp = (json.duel?.rivalPicks ?? []) as (Option | null)[]
+      rivalPicksRef.current = rp
+      setRivalPicks(rp)
       await mutate()
     } finally {
       setSubmitting(false)
@@ -150,6 +191,35 @@ export function BlitzDuel() {
               Locked so far: {picks.filter(Boolean).join(' · ')}
             </p>
           )}
+        </div>
+      )}
+
+      {(phase === 'picking' || phase === 'locked') && (
+        <div className="mt-4 flex items-center gap-3 rounded-xl border border-border bg-background px-3 py-2.5">
+          <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-chart-1/15 text-xs font-bold text-chart-1"
+            aria-hidden="true"
+          >
+            {RIVAL.initials}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">
+              {RIVAL.name} <span className="text-xs font-normal text-muted-foreground">· Fan IQ {RIVAL.iq}</span>
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {rivalLocked[ballIndex]
+                ? 'Locked in their call.'
+                : phase === 'picking'
+                  ? 'Thinking over the field…'
+                  : 'Locking in…'}
+            </p>
+          </div>
+          <span
+            className={`h-2 w-2 shrink-0 rounded-full ${
+              rivalLocked[ballIndex] ? 'bg-chart-2' : 'animate-pulse bg-chart-1'
+            }`}
+            aria-hidden="true"
+          />
         </div>
       )}
 
