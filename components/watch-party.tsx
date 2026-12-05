@@ -530,6 +530,7 @@ export function WatchParty({ initialRoomId }: { initialRoomId?: number | null })
 
       {/* Stage + chat */}
       <div className="space-y-5 lg:col-span-2">
+<<<<<<< HEAD
         <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center justify-between">
             <div>
@@ -538,12 +539,23 @@ export function WatchParty({ initialRoomId }: { initialRoomId?: number | null })
                 India vs Australia · WebRTC voice, video and screen share
                 {room ? (
                   <span className="ml-2 font-mono text-primary">#{room.id}</span>
+=======
+        <section className="relative overflow-hidden rounded-2xl bg-primary p-5 text-primary-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold tracking-tight">{room?.name ?? 'Watch party'}</h2>
+              <p className="text-xs text-primary-foreground/70">
+                India vs Australia · WebRTC voice, video and screen share
+                {room ? (
+                  <span className="ml-2 font-mono text-primary-foreground">#{room.id}</span>
+>>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
                 ) : null}
               </p>
             </div>
             <div className="flex gap-2">
               <button
                 onClick={() => copyShare('link')}
+<<<<<<< HEAD
                 className="rounded-xl border border-border bg-background px-3 py-2 text-sm font-semibold text-foreground transition hover:border-primary/40"
               >
                 <span>{copied === 'link' ? 'Copied!' : 'Copy link'}</span>
@@ -553,20 +565,42 @@ export function WatchParty({ initialRoomId }: { initialRoomId?: number | null })
                 className="rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
               >
                 <span>{copied === 'code' ? 'Copied!' : 'Copy code'}</span>
+=======
+                className="rounded-xl border border-primary-foreground/25 bg-primary-foreground/10 px-3 py-2 text-sm font-semibold transition hover:bg-primary-foreground/20"
+              >
+                <span>{copied === 'link' ? 'Copied!' : 'Copy invite link'}</span>
+              </button>
+              <button
+                onClick={() => copyShare('code')}
+                className="rounded-xl bg-primary-foreground px-3 py-2 text-sm font-bold text-primary transition hover:opacity-90"
+              >
+                <span>{copied === 'code' ? 'Copied!' : 'Invite friends'}</span>
+>>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
               </button>
             </div>
             {inCall ? (
               <button
                 onClick={leaveCall}
+<<<<<<< HEAD
                 className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm font-semibold text-destructive transition hover:bg-destructive/20"
               >
                 <PhoneOff className="h-4 w-4" />
                 <span className="ml-1.5">Leave call</span>
+=======
+                className="rounded-xl bg-destructive px-3 py-2 text-sm font-bold text-white transition hover:opacity-90"
+              >
+                <PhoneOff className="h-4 w-4" />
+                <span className="ml-1.5">Leave room</span>
+>>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
               </button>
             ) : (
               <button
                 onClick={joinCall}
+<<<<<<< HEAD
                 className="rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+=======
+                className="rounded-xl bg-primary-foreground px-3 py-2 text-sm font-bold text-primary transition hover:opacity-90"
+>>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
               >
                 <Phone className="h-4 w-4" />
                 <span className="ml-1.5">Join call</span>
@@ -576,12 +610,17 @@ export function WatchParty({ initialRoomId }: { initialRoomId?: number | null })
 
           {/* Video grid */}
           <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
+<<<<<<< HEAD
             <div className="relative aspect-video overflow-hidden rounded-xl border border-primary/40 bg-primary/5">
+=======
+            <div className="relative aspect-video overflow-hidden rounded-xl border border-primary-foreground/25 bg-primary-foreground/10">
+>>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
               {localStream && camOn && !sharing ? (
                 <video ref={localVideoRef} autoPlay playsInline muted className="h-full w-full scale-x-[-1] object-cover" />
               ) : localStream && sharing ? (
                 <RemoteVideo stream={screenStreams.me ?? null} />
               ) : (
+<<<<<<< HEAD
                 <div className="flex h-full items-center justify-center font-mono text-2xl font-semibold text-primary">
                   YOU
                 </div>
@@ -595,6 +634,21 @@ export function WatchParty({ initialRoomId }: { initialRoomId?: number | null })
               <div key={id} className="relative aspect-video overflow-hidden rounded-xl border border-border bg-muted">
                 <RemoteVideo stream={stream} />
                 <span className="absolute bottom-2 left-2 rounded-full bg-background/80 px-2 py-0.5 text-[11px] text-muted-foreground">
+=======
+                <div className="flex h-full items-center justify-center font-mono text-2xl font-semibold text-primary-foreground/80">
+                  YOU
+                </div>
+              )}
+              <span className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-full bg-primary/80 px-2 py-0.5 text-[11px] text-primary-foreground">
+                {micOn ? <Mic className="h-3 w-3" /> : <MicOff className="h-3 w-3 text-red-300" />}
+                {camOn ? <Camera className="h-3 w-3" /> : <CameraOff className="h-3 w-3 text-primary-foreground/60" />}
+              </span>
+            </div>
+            {remoteEntries.map(([id, stream]) => (
+              <div key={id} className="relative aspect-video overflow-hidden rounded-xl border border-primary-foreground/25 bg-primary-foreground/10">
+                <RemoteVideo stream={stream} />
+                <span className="absolute bottom-2 left-2 rounded-full bg-primary/80 px-2 py-0.5 text-[11px] text-primary-foreground">
+>>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
                   {roomUsers.find((u) => u.id === id)?.name ?? 'Guest'}
                 </span>
               </div>
@@ -621,8 +675,13 @@ export function WatchParty({ initialRoomId }: { initialRoomId?: number | null })
               disabled={!inCall}
               className={`rounded-xl border px-3 py-2 text-sm font-semibold transition disabled:opacity-40 ${
                 micOn
+<<<<<<< HEAD
                   ? 'border-border bg-background text-foreground'
                   : 'border-destructive/40 bg-destructive/10 text-destructive'
+=======
+                  ? 'border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20'
+                  : 'border-destructive/40 bg-destructive/20 text-red-200'
+>>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
               }`}
             >
               {micOn ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
@@ -631,18 +690,31 @@ export function WatchParty({ initialRoomId }: { initialRoomId?: number | null })
             <button
               onClick={toggleCam}
               disabled={!inCall}
+<<<<<<< HEAD
               className={`rounded-xl border px-3 py-2 text-sm font-semibold transition disabled:opacity-40 ${
                 camOn ? 'border-border bg-background text-foreground' : 'border-border bg-background text-muted-foreground'
               }`}
             >
               {camOn ? <Camera className="h-4 w-4" /> : <CameraOff className="h-4 w-4" />}
               <span className="ml-1.5">{camOn ? 'Stop video' : 'Start video'}</span>
+=======
+              className="rounded-xl border border-primary-foreground/25 bg-primary-foreground/10 px-3 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary-foreground/20 disabled:opacity-40"
+            >
+              {camOn ? <Camera className="h-4 w-4" /> : <CameraOff className="h-4 w-4" />}
+              <span className="ml-1.5">{camOn ? 'Stop camera' : 'Start camera'}</span>
+>>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
             </button>
             <button
               onClick={toggleShare}
               disabled={!inCall}
               className={`rounded-xl border px-3 py-2 text-sm font-semibold transition disabled:opacity-40 ${
+<<<<<<< HEAD
                 sharing ? 'border-chart-2/50 bg-chart-2/10 text-chart-2' : 'border-border bg-background text-foreground'
+=======
+                sharing
+                  ? 'border-lime-300/60 bg-lime-300/20 text-lime-200'
+                  : 'border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20'
+>>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
               }`}
             >
               <MonitorUp className="h-4 w-4" />
@@ -654,7 +726,11 @@ export function WatchParty({ initialRoomId }: { initialRoomId?: number | null })
                   key={key}
                   onClick={() => react(key)}
                   aria-label={`React: ${label}`}
+<<<<<<< HEAD
                   className="rounded-xl border border-border bg-background p-2 text-muted-foreground transition hover:border-primary/40 hover:text-primary"
+=======
+                  className="rounded-xl border border-primary-foreground/25 bg-primary-foreground/10 p-2 text-primary-foreground/80 transition hover:bg-primary-foreground/20 hover:text-primary-foreground"
+>>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
                 >
                   <Icon className="h-4 w-4" />
                 </button>
@@ -669,7 +745,11 @@ export function WatchParty({ initialRoomId }: { initialRoomId?: number | null })
               return (
                 <span
                   key={r.id}
+<<<<<<< HEAD
                   className={`absolute bottom-16 animate-bounce ${r.mine ? 'text-primary' : 'text-chart-2'}`}
+=======
+                  className={`absolute bottom-16 animate-bounce ${r.mine ? 'text-lime-300' : 'text-amber-300'}`}
+>>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
                   style={{ left: `${r.left}%` }}
                 >
                   <Icon className="h-6 w-6" />

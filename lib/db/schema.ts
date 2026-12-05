@@ -5,6 +5,10 @@ import {
   integer,
   timestamp,
   jsonb,
+<<<<<<< HEAD
+=======
+  primaryKey,
+>>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
 } from 'drizzle-orm/pg-core'
 
 export const matches = pgTable('matches', {
@@ -85,6 +89,28 @@ export const watchRooms = pgTable('watch_rooms', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
+<<<<<<< HEAD
+=======
+export const hotTakes = pgTable('hot_takes', {
+  id: serial('id').primaryKey(),
+  matchId: integer('match_id').notNull(),
+  userId: text('user_id').notNull(),
+  name: text('name').notNull(),
+  text: text('text').notNull(),
+  likes: integer('likes').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+export const hotTakeLikes = pgTable(
+  'hot_take_likes',
+  {
+    takeId: integer('take_id').notNull(),
+    userId: text('user_id').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.takeId, t.userId] })],
+)
+
+>>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
 export const roomMessages = pgTable('room_messages', {
   id: serial('id').primaryKey(),
   roomId: integer('room_id').notNull(),

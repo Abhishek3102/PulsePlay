@@ -226,7 +226,37 @@ export async function getMatchState(matchId: number) {
     .from(predictions)
     .where(and(eq(predictions.matchId, matchId), eq(predictions.status, 'resolved')))
   const leaderboard = await db.select().from(fans)
+<<<<<<< HEAD
   return { match, events: recentEvents, moments: recentMoments, openPredictions, resolvedPredictions, leaderboard }
+=======
+
+  // Community vote distribution for each open system opportunity
+  const voteCounts: Record<number, Record<string, number>> = {}
+  for (const opp of openPredictions.filter((p) => p.userId === 'system')) {
+    const votes = await db
+      .select({ chosen: predictions.chosen })
+      .from(predictions)
+      .where(
+        and(
+          eq(predictions.matchId, matchId),
+          eq(predictions.resolveAfterBall, opp.resolveAfterBall),
+        ),
+      )
+    const counts: Record<string, number> = {}
+    for (const v of votes) counts[v.chosen] = (counts[v.chosen] ?? 0) + 1
+    voteCounts[opp.id] = counts
+  }
+
+  return {
+    match,
+    events: recentEvents,
+    moments: recentMoments,
+    openPredictions,
+    resolvedPredictions,
+    leaderboard,
+    voteCounts,
+  }
+>>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
 }
 
 export async function ensureDemoMatch() {
