@@ -149,3 +149,27 @@ PulsePlay is a full‑stack, real‑time sports‑companion app that lets fans w
 - / – a rich “match centre” displaying score, AI commentary, tactical predictions, rule answers, fan chat, and a quick link to the Watch Party.  
 - /watchparty – a dedicated WebRTC‑powered room where a group can talk, share screens, react, and chat persistently.
 All data flows through a Postgres backend, re‑filled every few seconds by a simulated match engine, and real‑time state is kept in sync via Socket.IO. The codebase is fully typed (TypeScript) and uses modern Next.js 14 App Router, Tailwind CSS, and peer‑to‑peer media via simple‑peer.
+
+
+---
+
+Both features are built and pushed to v0/watch-party (commit c1f124a):
+
+1. Catch Me Up (last 5 overs). A "Catch me up (last 5 overs)" button now sits in the Match Centre header next to the watch-parties link. Clicking it sends the last 30 ball events plus the live match state to gemini-3.5-flash-lite and opens a "Story so far" modal with exactly the three bullets you specified: Turning Point (the ball where momentum shifted), Pressure Index (who's trapped — dot-ball streaks, RRR spikes), and Watch Next (one tactical cue for the next 12 balls). It has a loading state, a graceful fallback message if the model is unavailable, and closes with X or by clicking outside.
+
+2. Copy Flex Card. One-click shareable flex text on both surfaces:
+
+Blitz Duel result card — copies "I beat YorkerYash 50-25 in the Blitz Duel / Called 2/3 balls | Fan IQ: 1,325 | +45 XP / Called it live on PulsePlay" (pulls your live Fan IQ from the shared SWR cache, no extra requests).
+Hot Takes verdict card — copies "Receipts: take BUSTED/HELD" plus the take, the author, and the AI verdict text, ready to paste into a WhatsApp group.
+Both buttons show "Copied!" feedback for 2 seconds. Typecheck passes. Reminder: the Catch Me Up briefing (like all AI features) needs GEMINI_API_KEY set in Settings → Vars to return real analysis — without it you'll see the graceful fallback.
+
+---
+
+The guided feature tour is live on both pages — pushed to v0/watch-party (commit 9205cfc) and verified in the browser:
+
+Glowing "Take the tour" button floats in the bottom-right corner of every page — a gradient pill with a pulsing ping ring so first-time users can't miss it. After finishing, it reads "Tour again".
+Step-by-step walkthrough modal with a full-width illustration on every slide, a "Step X of Y" badge, progress dots, Back/Next buttons, and a "Start exploring" finish button.
+Match Centre tour: 10 detailed steps in simple words — welcome, live scoreboard, Catch Me Up, AI Match Brain, Tactical Arena (explains XP and streaks), Blitz Duel (explains the rival and shot clock), Hot Takes with receipts, Rule Check, Fan Room + leaderboard, and the AI Match Companion. Each step includes an amber "Tip" callout.
+Watch Party tour: 4 steps — joining/creating rooms, in-room video and chat, sharing the room link, and how Match Centre tools keep running alongside.
+6 custom illustrations were generated in the app's violet-cyan style (scoreboard, AI brain, predictions, duel, fan feed, watch party) and served from /public/tour/.
+Typecheck passes; the tour modal was click-tested in the browser and renders correctly.
