@@ -57,6 +57,18 @@ export type MatchStateResponse = {
   openPredictions: PredictionRow[]
   resolvedPredictions: PredictionRow[]
   leaderboard: FanRow[]
+  voteCounts: Record<number, Record<string, number>>
+}
+
+export type HotTakeRow = {
+  id: number
+  matchId: number
+  userId: string
+  name: string
+  text: string
+  likes: number
+  likedByMe: boolean
+  createdAt: string
 }
 
 export type FanMessageRow = {

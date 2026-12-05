@@ -6,6 +6,14 @@ import type { FanMessageRow } from '@/lib/types'
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json())
 
+function timeOf(iso: string) {
+  try {
+    return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  } catch {
+    return ''
+  }
+}
+
 export function FanRoom() {
   const { data, mutate } = useSWR<{ messages: FanMessageRow[] }>('/api/fanroom', fetcher, {
     refreshInterval: 5000,
@@ -40,19 +48,23 @@ export function FanRoom() {
 
   return (
     <section className="flex min-h-0 flex-col rounded-2xl border border-border bg-card p-5">
-      <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-        Fan Room · live discussion
-      </h2>
-      <div ref={listRef} className="mt-4 max-h-64 flex-1 space-y-3 overflow-y-auto pr-1">
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-bold tracking-tight">Global Fan Chat</h2>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold text-accent-foreground">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-chart-2" />
+          1.2K online
+        </span>
+      </div>
+      <p className="mt-0.5 text-xs text-muted-foreground">Match channel / IND vs AUS</p>
+
+      <div ref={listRef} className="mt-4 max-h-72 flex-1 space-y-3 overflow-y-auto pr-1">
         {messages.map((m) => (
-          <div key={m.id} className="text-sm">
-            <span
-              className={`font-semibold ${m.userId === 'demo-fan' ? 'text-primary' : 'text-foreground'}`}
-            >
+          <div key={m.id} className="text-sm leading-relaxed">
+            <span className={`font-bold ${m.userId === 'demo-fan' ? 'text-primary' : 'text-foreground'}`}>
               {m.name}
             </span>
-            <span className="text-muted-foreground"> · </span>
-            <span className="text-muted-foreground">{m.text}</span>
+            <span className="ml-1.5 text-[11px] text-muted-foreground">{timeOf(m.createdAt)}</span>
+            <p className="text-muted-foreground">{m.text}</p>
           </div>
         ))}
         {messages.length === 0 && (
@@ -65,7 +77,7 @@ export function FanRoom() {
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="React to the match…"
+          placeholder="Message the crowd…"
           aria-label="Fan room message"
           className="min-w-0 flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
         />
