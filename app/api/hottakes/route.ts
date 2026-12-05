@@ -78,4 +78,3 @@ export async function PUT(req: Request) {
   }
   return NextResponse.json({ takes: await listTakes(take.matchId) })
 }
-

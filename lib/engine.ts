@@ -226,9 +226,6 @@ export async function getMatchState(matchId: number) {
     .from(predictions)
     .where(and(eq(predictions.matchId, matchId), eq(predictions.status, 'resolved')))
   const leaderboard = await db.select().from(fans)
-<<<<<<< HEAD
-  return { match, events: recentEvents, moments: recentMoments, openPredictions, resolvedPredictions, leaderboard }
-=======
 
   // Community vote distribution for each open system opportunity
   const voteCounts: Record<number, Record<string, number>> = {}
@@ -256,7 +253,6 @@ export async function getMatchState(matchId: number) {
     leaderboard,
     voteCounts,
   }
->>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
 }
 
 export async function ensureDemoMatch() {
@@ -299,4 +295,3 @@ export async function ensureDemoMatch() {
   })
   return created.id
 }
-

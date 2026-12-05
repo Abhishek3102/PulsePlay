@@ -6,18 +6,12 @@ import type { PredictionRow } from '@/lib/types'
 export function TacticalArena({
   openPredictions,
   resolvedPredictions,
-<<<<<<< HEAD
-=======
   voteCounts,
->>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
   onChanged,
 }: {
   openPredictions: PredictionRow[]
   resolvedPredictions: PredictionRow[]
-<<<<<<< HEAD
-=======
   voteCounts: Record<number, Record<string, number>>
->>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
   onChanged: () => void
 }) {
   const [locking, setLocking] = useState<number | null>(null)
@@ -49,28 +43,6 @@ export function TacticalArena({
     }
   }
 
-<<<<<<< HEAD
-  return (
-    <section className="rounded-2xl border border-border bg-card p-5">
-      <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-        Tactical Arena
-      </h2>
-
-      {opportunity && !myOpen && (
-        <div className="mt-4">
-          <p className="text-pretty text-sm font-medium">{opportunity.question}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {(opportunity.options as string[]).map((opt) => (
-              <button
-                key={opt}
-                onClick={() => lock(opt)}
-                disabled={locking !== null}
-                className="rounded-xl border border-primary/40 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary/20 disabled:opacity-50"
-              >
-                {locking === opportunity.id ? 'Locking…' : `Lock: ${opt}`}
-              </button>
-            ))}
-=======
   const counts = opportunity ? (voteCounts[opportunity.id] ?? {}) : {}
   const totalVotes = Object.values(counts).reduce((a, b) => a + b, 0)
 
@@ -121,18 +93,13 @@ export function TacticalArena({
             <span className="text-xs font-semibold text-muted-foreground">
               {totalVotes} vote{totalVotes === 1 ? '' : 's'}
             </span>
->>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
           </div>
           {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
         </div>
       )}
 
       {myOpen && (
-<<<<<<< HEAD
-        <div className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-3">
-=======
         <div className="mt-4 rounded-xl border border-primary/30 bg-accent p-3">
->>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
           <p className="text-sm font-medium">{myOpen.question}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Your call: <span className="font-semibold text-primary">{myOpen.chosen}</span> — locked.
@@ -151,11 +118,7 @@ export function TacticalArena({
 
       {myResolved.length > 0 && (
         <div className="mt-5 border-t border-border pt-4">
-<<<<<<< HEAD
-          <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-=======
           <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
->>>>>>> 366c9be9d3004fab858d020f04bed7aa471d4eff
             Your recent calls
           </h3>
           <ul className="mt-3 space-y-2">
@@ -180,4 +143,3 @@ export function TacticalArena({
     </section>
   )
 }
-
