@@ -86,6 +86,17 @@ export function WatchParty({ initialRoomId }: { initialRoomId?: number | null })
   const [newRoomName, setNewRoomName] = useState('')
   const [floating, setFloating] = useState<FloatingReaction[]>([])
   const [copied, setCopied] = useState<'link' | 'code' | null>(null)
+  const [delaySec, setDelaySec] = useState(0)
+  const [meter, setMeter] = useState<'calm' | 'hyped' | 'erupting'>('calm')
+  const delayRef = useRef(0)
+  const pendingRef = useRef<
+    {
+      kind: 'msg' | 'react'
+      at: number
+      payload: { id?: string; name?: string; text?: string; key?: string; mine?: boolean }
+    }[]
+  >([])
+  const reactionTimesRef = useRef<number[]>([])
 
   const chatRef = useRef<HTMLDivElement>(null)
   const localVideoRef = useRef<HTMLVideoElement>(null)
@@ -135,13 +146,21 @@ export function WatchParty({ initialRoomId }: { initialRoomId?: number | null })
     }
     const onMessage = (m: { id: string; userId: string; name: string; text: string }) => {
       if (m.userId === socket.id) return
-      setChat((prev) => [...prev.slice(-100), { id: m.id, name: m.name, text: m.text, mine: false }])
+      // Spoiler-delay: hold remote messages until their reveal time.
+      pendingRef.current.push({
+        kind: 'msg',
+        at: Date.now() + delayRef.current * 1000,
+        payload: { id: m.id, name: m.name, text: m.text, mine: false },
+      })
     }
     const onReaction = ({ key, from }: { key: string; from: string }) => {
-      const id = Date.now() + Math.random()
-      setFloating((f) => [...f, { id, key, left: 20 + Math.random() * 60, mine: false }])
+      reactionTimesRef.current.push(Date.now())
+      pendingRef.current.push({
+        kind: 'react',
+        at: Date.now() + delayRef.current * 1000,
+        payload: { key },
+      })
       void from
-      setTimeout(() => setFloating((f) => f.filter((r) => r.id !== id)), 2500)
     }
     const onScreen = ({ id, sharing: isSharing }: { id: string; sharing: boolean }) => {
       setScreenStreams((prev) => {
@@ -172,6 +191,38 @@ export function WatchParty({ initialRoomId }: { initialRoomId?: number | null })
       socket.off('wp:screen', onScreen)
     }
   }, [socket])
+
+  // Reveal spoiler-delayed messages/reactions and compute the stadium meter.
+  useEffect(() => {
+    const flush = setInterval(() => {
+      const now = Date.now()
+      const due = pendingRef.current.filter((p) => p.at <= now)
+      if (due.length === 0) return
+      pendingRef.current = pendingRef.current.filter((p) => p.at > now)
+      for (const item of due) {
+        if (item.kind === 'msg') {
+          setChat((prev) => [
+            ...prev.slice(-100),
+            { id: item.payload.id ?? String(now), name: item.payload.name ?? 'Guest', text: item.payload.text ?? '', mine: false },
+          ])
+        } else {
+          const id = now + Math.random()
+          setFloating((f) => [...f, { id, key: item.payload.key ?? 'heart', left: 20 + Math.random() * 60, mine: false }])
+          setTimeout(() => setFloating((f) => f.filter((r) => r.id !== id)), 2500)
+        }
+      }
+    }, 500)
+    const meterTick = setInterval(() => {
+      const cutoff = Date.now() - 20000
+      reactionTimesRef.current = reactionTimesRef.current.filter((t) => t > cutoff)
+      const n = reactionTimesRef.current.length
+      setMeter(n >= 7 ? 'erupting' : n >= 3 ? 'hyped' : 'calm')
+    }, 1000)
+    return () => {
+      clearInterval(flush)
+      clearInterval(meterTick)
+    }
+  }, [])
 
   // Join the active room over the socket (re-join when it changes).
   useEffect(() => {
@@ -447,6 +498,7 @@ export function WatchParty({ initialRoomId }: { initialRoomId?: number | null })
   }
 
   function react(key: string) {
+    reactionTimesRef.current.push(Date.now())
     const id = Date.now() + Math.random()
     setFloating((f) => [...f, { id, key, left: 20 + Math.random() * 60, mine: true }])
     setTimeout(() => setFloating((f) => f.filter((r) => r.id !== id)), 2500)
@@ -648,7 +700,36 @@ export function WatchParty({ initialRoomId }: { initialRoomId?: number | null })
               <MonitorUp className="h-4 w-4" />
               <span className="ml-1.5">{sharing ? 'Stop sharing' : 'Share screen'}</span>
             </button>
-            <div className="ml-auto flex gap-1.5">
+            <div className="ml-auto flex items-center gap-3">
+              <label className="flex items-center gap-2 text-xs font-semibold text-primary-foreground/80">
+                <span className="hidden sm:inline">Spoiler delay</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={45}
+                  step={5}
+                  value={delaySec}
+                  onChange={(e) => {
+                    const v = Number(e.target.value)
+                    setDelaySec(v)
+                    delayRef.current = v
+                  }}
+                  aria-label="Spoiler delay in seconds for chat and reactions"
+                  className="w-24 accent-lime-300"
+                />
+                <span className="w-8 font-mono text-primary-foreground">{delaySec}s</span>
+              </label>
+              <span
+                className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${
+                  meter === 'erupting'
+                    ? 'bg-destructive/30 text-red-200'
+                    : meter === 'hyped'
+                      ? 'bg-amber-400/20 text-amber-200'
+                      : 'bg-primary-foreground/10 text-primary-foreground/70'
+                }`}
+              >
+                {meter === 'erupting' ? 'Erupting' : meter === 'hyped' ? 'Hyped' : 'Calm'}
+              </span>
               {REACTIONS.map(({ key, label, Icon }) => (
                 <button
                   key={key}

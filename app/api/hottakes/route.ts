@@ -24,6 +24,8 @@ async function listTakes(matchId: number) {
     name: t.name,
     text: t.text,
     likes: t.likes,
+    verdict: t.verdict,
+    verdictText: t.verdictText,
     likedByMe: liked.has(t.id),
     createdAt: t.createdAt,
   }))

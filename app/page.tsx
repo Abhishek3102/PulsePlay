@@ -13,6 +13,7 @@ import { MatchCompanion } from '@/components/pulseplay/match-companion'
 import { RuleCheck } from '@/components/pulseplay/rulecheck'
 import { FanIQ } from '@/components/pulseplay/fan-iq'
 import { HotTakes } from '@/components/pulseplay/hot-takes'
+import { BlitzDuel } from '@/components/pulseplay/blitz-duel'
 import type { MatchStateResponse } from '@/lib/types'
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json())
@@ -74,6 +75,7 @@ export default function Page() {
                     voteCounts={data.voteCounts ?? {}}
                     onChanged={() => mutate()}
                   />
+                  <BlitzDuel />
                   <EventTimeline events={data.events} />
                 </div>
               </div>

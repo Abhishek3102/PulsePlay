@@ -93,6 +93,21 @@ export const hotTakes = pgTable('hot_takes', {
   name: text('name').notNull(),
   text: text('text').notNull(),
   likes: integer('likes').notNull().default(0),
+  verdict: text('verdict'),
+  verdictText: text('verdict_text'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+export const duels = pgTable('duels', {
+  id: serial('id').primaryKey(),
+  matchId: integer('match_id').notNull(),
+  userId: text('user_id').notNull(),
+  startBall: integer('start_ball').notNull(),
+  picks: jsonb('picks').notNull(),
+  outcomes: jsonb('outcomes'),
+  score: integer('score').notNull().default(0),
+  rivalScore: integer('rival_score').notNull().default(0),
+  status: text('status').notNull().default('open'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
 

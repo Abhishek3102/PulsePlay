@@ -67,8 +67,22 @@ export type HotTakeRow = {
   name: string
   text: string
   likes: number
+  verdict: string | null
+  verdictText: string | null
   likedByMe: boolean
   createdAt: string
+}
+
+export type DuelRow = {
+  id: number
+  matchId: number
+  userId: string
+  startBall: number
+  picks: string[]
+  outcomes: string[] | null
+  score: number
+  rivalScore: number
+  status: string
 }
 
 export type FanMessageRow = {

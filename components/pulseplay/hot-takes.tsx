@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import useSWR from 'swr'
-import { Flame, Heart } from 'lucide-react'
+import { Flame, Heart, ReceiptText } from 'lucide-react'
 import type { HotTakeRow } from '@/lib/types'
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json())
@@ -13,6 +13,7 @@ export function HotTakes() {
   })
   const [input, setInput] = useState('')
   const [posting, setPosting] = useState(false)
+  const [challenging, setChallenging] = useState<number | null>(null)
 
   const takes = data?.takes ?? []
 
@@ -41,6 +42,20 @@ export function HotTakes() {
       body: JSON.stringify({ takeId: id }),
     })
     await mutate()
+  }
+
+  async function challenge(id: number) {
+    setChallenging(id)
+    try {
+      await fetch('/api/hottakes/challenge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ takeId: id }),
+      })
+      await mutate()
+    } finally {
+      setChallenging(null)
+    }
   }
 
   return (
@@ -75,21 +90,50 @@ export function HotTakes() {
         {takes.map((t) => (
           <li key={t.id} className="rounded-xl border border-border bg-background p-3">
             <p className="text-sm text-pretty">{t.text}</p>
-            <div className="mt-2 flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted-foreground">{t.name}</span>
-              <button
-                onClick={() => like(t.id)}
-                aria-pressed={t.likedByMe}
-                aria-label={`Like take by ${t.name}`}
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition ${
-                  t.likedByMe
-                    ? 'bg-destructive/10 text-destructive'
-                    : 'text-muted-foreground hover:bg-muted'
+            {t.verdict && (
+              <div
+                className={`mt-2 rounded-lg border p-2.5 text-xs ${
+                  t.verdict === 'BUSTED'
+                    ? 'border-destructive/40 bg-destructive/10'
+                    : 'border-chart-2/40 bg-chart-2/10'
                 }`}
               >
-                <Heart className={`h-3.5 w-3.5 ${t.likedByMe ? 'fill-current' : ''}`} aria-hidden="true" />
-                {t.likes}
-              </button>
+                <span
+                  className={`font-bold uppercase tracking-wider ${
+                    t.verdict === 'BUSTED' ? 'text-destructive' : 'text-chart-2'
+                  }`}
+                >
+                  Receipts: take {t.verdict === 'BUSTED' ? 'busted' : 'held'}
+                </span>
+                <p className="mt-1 text-muted-foreground text-pretty">{t.verdictText}</p>
+              </div>
+            )}
+            <div className="mt-2 flex items-center justify-between">
+              <span className="text-xs font-semibold text-muted-foreground">{t.name}</span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => challenge(t.id)}
+                  disabled={challenging === t.id || Boolean(t.verdict)}
+                  aria-label={`Challenge take by ${t.name} with AI receipts`}
+                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-muted-foreground transition hover:bg-muted disabled:opacity-40"
+                >
+                  <ReceiptText className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t.verdict ? 'Checked' : challenging === t.id ? 'Checking…' : 'Challenge'}
+                </button>
+                <button
+                  onClick={() => like(t.id)}
+                  aria-pressed={t.likedByMe}
+                  aria-label={`Like take by ${t.name}`}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition ${
+                    t.likedByMe
+                      ? 'bg-destructive/10 text-destructive'
+                      : 'text-muted-foreground hover:bg-muted'
+                  }`}
+                >
+                  <Heart className={`h-3.5 w-3.5 ${t.likedByMe ? 'fill-current' : ''}`} aria-hidden="true" />
+                  {t.likes}
+                </button>
+              </div>
             </div>
           </li>
         ))}
