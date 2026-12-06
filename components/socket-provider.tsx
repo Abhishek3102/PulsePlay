@@ -11,8 +11,10 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
   const [socket, setSocket] = useState<Socket | null>(null)
 
   useEffect(() => {
-    // Same-origin Socket.IO server attached to the custom Next.js server.
-    const instance = io({
+    // Local dev: same-origin Socket.IO attached to the custom Next.js server.
+    // Production (Vercel): point NEXT_PUBLIC_SOCKET_URL at the separately
+    // hosted Socket.IO server (Vercel serverless cannot hold WebSockets open).
+    const instance = io(process.env.NEXT_PUBLIC_SOCKET_URL || undefined, {
       transports: ['websocket', 'polling'],
       reconnection: true,
       reconnectionAttempts: 10,
